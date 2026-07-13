@@ -26,7 +26,7 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
     private Player human;
     private AIPlayer ai;
     
-    private TextView tvGameState;
+
     private TextView tvPot;
     private TextView tvPlayerInfo;
     private TextView tvAiInfo;
@@ -42,7 +42,7 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_game);
         
-        tvGameState = findViewById(R.id.tvGameState);
+
         tvPot = findViewById(R.id.tvPot);
         tvPlayerInfo = findViewById(R.id.tvPlayerInfo);
         tvAiInfo = findViewById(R.id.tvAiInfo);
@@ -132,7 +132,7 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
     }
 
     private void updateUI() {
-        tvGameState.setText("State: " + game.getCurrentState().name());
+
         tvPot.setText("Pot: " + game.getPot().getAmount());
         
         tvPlayerInfo.setText(human.getName() + ": " + human.getChips() + " chips (Bet: " + human.getCurrentBet() + ")");
