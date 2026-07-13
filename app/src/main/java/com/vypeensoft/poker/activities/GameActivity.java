@@ -159,9 +159,31 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
             } else {
                 rankStr = card.getRank().name().substring(0, 1); // J, Q, K, A
             }
-            String suitStr = card.getSuit().name().substring(0, 1);
+            String suitStr;
+            int textColor;
+            switch(card.getSuit()) {
+                case HEARTS:
+                    suitStr = "♥";
+                    textColor = android.graphics.Color.RED;
+                    break;
+                case DIAMONDS:
+                    suitStr = "♦";
+                    textColor = android.graphics.Color.RED;
+                    break;
+                case CLUBS:
+                    suitStr = "♣";
+                    textColor = android.graphics.Color.BLACK;
+                    break;
+                case SPADES:
+                    suitStr = "♠";
+                    textColor = android.graphics.Color.BLACK;
+                    break;
+                default:
+                    suitStr = card.getSuit().name().substring(0, 1);
+                    textColor = android.graphics.Color.BLACK;
+            }
             btnCard.setText(rankStr + "\n" + suitStr);
-            btnCard.setTextColor(getResources().getColor(R.color.black, null));
+            btnCard.setTextColor(textColor);
             btnCard.setTextSize(18f);
             
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, 250, 1.0f);
