@@ -30,6 +30,7 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
     private TextView tvPot;
     private TextView tvPlayerInfo;
     private TextView tvAiInfo;
+    private TextView tvStatus;
     
     private LinearLayout layoutPlayerCards;
     private LinearLayout layoutAiCards;
@@ -45,6 +46,7 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
         tvPot = findViewById(R.id.tvPot);
         tvPlayerInfo = findViewById(R.id.tvPlayerInfo);
         tvAiInfo = findViewById(R.id.tvAiInfo);
+        tvStatus = findViewById(R.id.tvStatus);
         
         layoutPlayerCards = findViewById(R.id.layoutPlayerCards);
         layoutAiCards = findViewById(R.id.layoutAiCards);
@@ -69,7 +71,10 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
     }
 
     private void setupButtons() {
-        btnDeal.setOnClickListener(v -> game.startNewGame());
+        btnDeal.setOnClickListener(v -> {
+            tvStatus.setText("");
+            game.startNewGame();
+        });
         
         btnFold.setOnClickListener(v -> game.playerActionFold(human));
         
@@ -98,24 +103,31 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
 
     @Override
     public void onPlayerAction(Player player, String action) {
-        Toast.makeText(this, player.getName() + ": " + action, Toast.LENGTH_SHORT).show();
+        // No longer logging basic actions as per user request
         updateUI();
     }
 
     @Override
     public void onShowdown(List<Player> winners) {
-        StringBuilder sb = new StringBuilder("Winners: ");
-        for (Player p : winners) {
-            sb.append(p.getName()).append(" ");
-            if (p == human) {
-                StatisticsManager.getInstance().recordWin(game.getPot().getAmount());
-            }
+        com.vypeensoft.poker.engine.HandEvaluator.HandResult p1Result = com.vypeensoft.poker.engine.HandEvaluator.evaluate(human.getHand());
+        com.vypeensoft.poker.engine.HandEvaluator.HandResult p2Result = com.vypeensoft.poker.engine.HandEvaluator.evaluate(ai.getHand());
+        
+        String p1Hand = p1Result.rank.name().replace("_", " ");
+        String p2Hand = p2Result.rank.name().replace("_", " ");
+
+        StringBuilder sb = new StringBuilder();
+        
+        if (winners.size() == 2) {
+            sb.append("Tie! Both players had a ").append(p1Hand).append(".");
+        } else if (winners.contains(human)) {
+            sb.append("Your ").append(p1Hand).append(" beats the AI's ").append(p2Hand).append(".");
+            StatisticsManager.getInstance().recordWin(game.getPot().getAmount());
+        } else {
+            sb.append("The AI's ").append(p2Hand).append(" beats your ").append(p1Hand).append(".");
+            StatisticsManager.getInstance().recordLoss(0);
         }
-        if (!winners.contains(human)) {
-            // Very simplified loss calculation for this example
-            StatisticsManager.getInstance().recordLoss(0); 
-        }
-        Toast.makeText(this, sb.toString(), Toast.LENGTH_LONG).show();
+        
+        tvStatus.setText(sb.toString());
         updateUI();
     }
 

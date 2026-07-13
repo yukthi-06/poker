@@ -28,8 +28,7 @@
 
     <Space
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"/>
+        android:layout_height="16dp" />
         
     <LinearLayout
         android:id="@+id/layoutAiCards"
@@ -48,8 +47,7 @@
 
     <Space
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"/>
+        android:layout_height="24dp" />
         
     <TextView
         android:id="@+id/tvPlayerInfo"
@@ -111,4 +109,18 @@
         android:layout_height="wrap_content"
         android:layout_margin="4dp"
         android:text="Deal" />
+        
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp">
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Welcome to Poker!"
+            android:textColor="@color/card_highlight"
+            android:textSize="16sp" />
+    </ScrollView>
 </LinearLayout>
