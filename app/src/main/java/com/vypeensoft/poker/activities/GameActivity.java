@@ -150,9 +150,21 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
         layout.removeAllViews();
         for (Card card : cards) {
             Button btnCard = new Button(this);
-            btnCard.setText(card.getRank().name().substring(0, 1) + " " + card.getSuit().name().substring(0, 1));
             
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(100, 150);
+            // Format card name nicely (e.g. "2 H" for Two of Hearts)
+            String rankStr;
+            int rankVal = card.getRank().getValue();
+            if (rankVal <= 10) {
+                rankStr = String.valueOf(rankVal);
+            } else {
+                rankStr = card.getRank().name().substring(0, 1); // J, Q, K, A
+            }
+            String suitStr = card.getSuit().name().substring(0, 1);
+            btnCard.setText(rankStr + "\n" + suitStr);
+            btnCard.setTextColor(getResources().getColor(R.color.black, null));
+            btnCard.setTextSize(18f);
+            
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, 250, 1.0f);
             params.setMargins(4, 4, 4, 4);
             btnCard.setLayoutParams(params);
             
@@ -177,7 +189,10 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
         for (int i = 0; i < count; i++) {
             Button btnCard = new Button(this);
             btnCard.setText("?");
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(100, 150);
+            btnCard.setTextColor(getResources().getColor(R.color.black, null));
+            btnCard.setTextSize(18f);
+            
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, 250, 1.0f);
             params.setMargins(4, 4, 4, 4);
             btnCard.setLayoutParams(params);
             btnCard.setBackgroundColor(getResources().getColor(R.color.teal_200, null));
