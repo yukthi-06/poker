@@ -144,13 +144,19 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
         tvPlayerInfo.setText(human.getName() + ": " + human.getChips() + " chips (Bet: " + human.getCurrentBet() + ")");
         tvAiInfo.setText(ai.getName() + ": " + ai.getChips() + " chips (Bet: " + ai.getCurrentBet() + ")");
         
-        renderCards(layoutPlayerCards, human.getHand().getCards(), true);
+        if (human.getHand().getCards().isEmpty()) {
+            renderPlaceholderCards(layoutPlayerCards, 5);
+        } else {
+            renderCards(layoutPlayerCards, human.getHand().getCards(), true);
+        }
         
         // Show AI cards only at showdown
-        if (game.getCurrentState() == GameState.GAME_OVER || game.getCurrentState() == GameState.SHOWDOWN) {
-            renderCards(layoutAiCards, ai.getHand().getCards(), false);
+        if (ai.getHand().getCards().isEmpty()) {
+            renderPlaceholderCards(layoutAiCards, 5);
+        } else if (game.getCurrentState() == GameState.GAME_OVER || game.getCurrentState() == GameState.SHOWDOWN) {
+            renderCards(layoutAiCards, ai.getHand().getCards(), true);
         } else {
-            renderHiddenCards(layoutAiCards, ai.getHand().getCards().size());
+            renderCards(layoutAiCards, ai.getHand().getCards(), false);
         }
         
         // Button states
@@ -164,78 +170,81 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
         btnDeal.setEnabled(state == GameState.MENU || state == GameState.GAME_OVER);
     }
     
-    private void renderCards(LinearLayout layout, List<Card> cards, boolean interactive) {
+    private void renderCards(LinearLayout layout, List<Card> cards, boolean isFaceUp) {
         layout.removeAllViews();
         for (Card card : cards) {
             Button btnCard = new Button(this);
             
-            // Format card name nicely (e.g. "2 H" for Two of Hearts)
-            String rankStr;
-            int rankVal = card.getRank().getValue();
-            if (rankVal <= 10) {
-                rankStr = String.valueOf(rankVal);
+            if (isFaceUp) {
+                String rankStr;
+                if (card.getRank().ordinal() <= com.vypeensoft.poker.cards.Rank.TEN.ordinal()) {
+                    rankStr = String.valueOf(card.getRank().ordinal() + 2);
+                } else {
+                    rankStr = card.getRank().name().substring(0, 1); // J, Q, K, A
+                }
+                String suitStr;
+                int textColor;
+                switch(card.getSuit()) {
+                    case HEARTS:
+                        suitStr = "♥";
+                        textColor = android.graphics.Color.RED;
+                        break;
+                    case DIAMONDS:
+                        suitStr = "♦";
+                        textColor = android.graphics.Color.RED;
+                        break;
+                    case CLUBS:
+                        suitStr = "♣";
+                        textColor = android.graphics.Color.BLACK;
+                        break;
+                    case SPADES:
+                        suitStr = "♠";
+                        textColor = android.graphics.Color.BLACK;
+                        break;
+                    default:
+                        suitStr = card.getSuit().name().substring(0, 1);
+                        textColor = android.graphics.Color.BLACK;
+                }
+                btnCard.setText(rankStr + "\n" + suitStr);
+                btnCard.setTextColor(textColor);
+                btnCard.setTextSize(18f);
+                btnCard.setBackgroundResource(R.drawable.card_front);
             } else {
-                rankStr = card.getRank().name().substring(0, 1); // J, Q, K, A
+                btnCard.setText("");
+                btnCard.setBackgroundResource(R.drawable.card_back);
             }
-            String suitStr;
-            int textColor;
-            switch(card.getSuit()) {
-                case HEARTS:
-                    suitStr = "♥";
-                    textColor = android.graphics.Color.RED;
-                    break;
-                case DIAMONDS:
-                    suitStr = "♦";
-                    textColor = android.graphics.Color.RED;
-                    break;
-                case CLUBS:
-                    suitStr = "♣";
-                    textColor = android.graphics.Color.BLACK;
-                    break;
-                case SPADES:
-                    suitStr = "♠";
-                    textColor = android.graphics.Color.BLACK;
-                    break;
-                default:
-                    suitStr = card.getSuit().name().substring(0, 1);
-                    textColor = android.graphics.Color.BLACK;
-            }
-            btnCard.setText(rankStr + "\n" + suitStr);
-            btnCard.setTextColor(textColor);
-            btnCard.setTextSize(18f);
-            
+
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, 250, 1.0f);
             params.setMargins(4, 4, 4, 4);
             btnCard.setLayoutParams(params);
             
-            if (card.isSelected()) {
-                btnCard.setBackgroundColor(getResources().getColor(R.color.card_highlight, null));
+            if (isFaceUp && card.isSelected()) {
+                btnCard.setAlpha(0.5f);
             } else {
-                btnCard.setBackgroundColor(getResources().getColor(R.color.white, null));
+                btnCard.setAlpha(1.0f);
             }
             
-            if (interactive && game.getCurrentState() == GameState.DRAW) {
+            if (isFaceUp && game.getCurrentState() == GameState.DRAW) {
                 btnCard.setOnClickListener(v -> {
                     card.setSelected(!card.isSelected());
-                    renderCards(layout, cards, interactive);
+                    renderCards(layout, cards, isFaceUp);
                 });
             }
             layout.addView(btnCard);
         }
     }
     
-    private void renderHiddenCards(LinearLayout layout, int count) {
+    private void renderPlaceholderCards(LinearLayout layout, int count) {
         layout.removeAllViews();
         for (int i = 0; i < count; i++) {
             Button btnCard = new Button(this);
-            btnCard.setText("?");
-            btnCard.setTextColor(getResources().getColor(R.color.black, null));
-            btnCard.setTextSize(18f);
+            btnCard.setText("");
+            btnCard.setBackgroundResource(R.drawable.card_back);
             
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, 250, 1.0f);
             params.setMargins(4, 4, 4, 4);
             btnCard.setLayoutParams(params);
-            btnCard.setBackgroundColor(getResources().getColor(R.color.teal_200, null));
+            
             layout.addView(btnCard);
         }
     }
