@@ -5,6 +5,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -27,6 +28,7 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
     private AIPlayer ai;
     
 
+    private View rootContainer;
     private TextView tvPot;
     private TextView tvPlayerInfo;
     private TextView tvAiInfo;
@@ -42,7 +44,7 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_game);
         
-
+        rootContainer = findViewById(R.id.rootContainer);
         tvPot = findViewById(R.id.tvPot);
         tvPlayerInfo = findViewById(R.id.tvPlayerInfo);
         tvAiInfo = findViewById(R.id.tvAiInfo);
@@ -73,6 +75,7 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
     private void setupButtons() {
         btnDeal.setOnClickListener(v -> {
             tvStatus.setText("");
+            rootContainer.setBackgroundColor(android.graphics.Color.BLACK);
             game.startNewGame();
         });
         
@@ -119,12 +122,15 @@ public class GameActivity extends AppCompatActivity implements PokerGame.GameLis
         
         if (winners.size() == 2) {
             sb.append("Tie! Both players had a ").append(p1Hand).append(".");
+            rootContainer.setBackgroundColor(android.graphics.Color.BLUE);
         } else if (winners.contains(human)) {
             sb.append("Your ").append(p1Hand).append(" beats the AI's ").append(p2Hand).append(".");
             StatisticsManager.getInstance().recordWin(game.getPot().getAmount());
+            rootContainer.setBackgroundColor(android.graphics.Color.GREEN);
         } else {
             sb.append("The AI's ").append(p2Hand).append(" beats your ").append(p1Hand).append(".");
             StatisticsManager.getInstance().recordLoss(0);
+            rootContainer.setBackgroundColor(android.graphics.Color.RED);
         }
         
         tvStatus.setText(sb.toString());
