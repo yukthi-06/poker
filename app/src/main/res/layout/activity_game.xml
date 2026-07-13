@@ -75,36 +75,40 @@
         
         <Button
             android:id="@+id/btnFold"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
             android:layout_margin="4dp"
             android:text="Fold" />
             
         <Button
             android:id="@+id/btnCallCheck"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
             android:layout_margin="4dp"
             android:text="Call" />
             
         <Button
             android:id="@+id/btnRaise"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
             android:layout_margin="4dp"
             android:text="Raise" />
-            
-        <Button
-            android:id="@+id/btnDraw"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:text="Draw" />
     </LinearLayout>
+    
+    <Button
+        android:id="@+id/btnDraw"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="4dp"
+        android:text="Draw Selected Cards" />
     
     <Button
         android:id="@+id/btnDeal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_margin="4dp"
         android:text="Deal" />
 </LinearLayout>
